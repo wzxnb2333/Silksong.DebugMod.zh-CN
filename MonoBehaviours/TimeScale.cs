@@ -69,8 +69,15 @@ public static class TimeScale
     /// <summary>Unfreezes and resets timescale to 1</summary>
     public static void Reset()
     {
-        tFreeze?.TimeScale = 1f;
-        tScale?.TimeScale = 1f;
+        if (tFreeze != null)
+        {
+            tFreeze.TimeScale = 1f;
+        }
+
+        if (tScale != null)
+        {
+            tScale.TimeScale = 1f;
+        }
     }
 
     internal static void Initialize()

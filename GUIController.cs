@@ -136,11 +136,30 @@ public class GUIController : MonoBehaviour
         }
         else
         {
-            MainPanel.Instance?.ActiveSelf = DebugMod.settings.MainPanelVisible;
-            EnemiesPanel.Instance?.ActiveSelf = DebugMod.settings.EnemiesPanelVisible;
-            ConsolePanel.Instance?.ActiveSelf = DebugMod.settings.ConsoleVisible;
-            InfoPanel.Instance?.ActiveSelf = DebugMod.settings.InfoPanelVisible;
-            SaveStatesPanel.Instance?.ActiveSelf = SaveStatesPanel.ShouldBeVisible;
+            if (MainPanel.Instance != null)
+            {
+                MainPanel.Instance.ActiveSelf = DebugMod.settings.MainPanelVisible;
+            }
+
+            if (EnemiesPanel.Instance != null)
+            {
+                EnemiesPanel.Instance.ActiveSelf = DebugMod.settings.EnemiesPanelVisible;
+            }
+
+            if (ConsolePanel.Instance != null)
+            {
+                ConsolePanel.Instance.ActiveSelf = DebugMod.settings.ConsoleVisible;
+            }
+
+            if (InfoPanel.Instance != null)
+            {
+                InfoPanel.Instance.ActiveSelf = DebugMod.settings.InfoPanelVisible;
+            }
+
+            if (SaveStatesPanel.Instance != null)
+            {
+                SaveStatesPanel.Instance.ActiveSelf = SaveStatesPanel.ShouldBeVisible;
+            }
 
             CanvasNode.UpdateAll();
         }

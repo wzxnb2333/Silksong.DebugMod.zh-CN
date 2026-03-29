@@ -8,7 +8,7 @@ public class CanvasText : CanvasObject
     protected Text t;
 
     private string text;
-    private Font font = UICommon.arial;
+    private Font font;
     private int fontSize = UICommon.FontSize;
     private FontStyle fontStyle = FontStyle.Normal;
     private TextAnchor alignment = TextAnchor.UpperLeft;
@@ -79,6 +79,7 @@ public class CanvasText : CanvasObject
         HorizontalWrapMode overflow = HorizontalWrapMode.Wrap) : base(name)
     {
         this.overflow = overflow;
+        font = UICommon.GetUIFont();
     }
 
     protected override void OnUpdatePosition()
@@ -109,7 +110,7 @@ public class CanvasText : CanvasObject
         t = gameObject.AddComponent<Text>();
         t.horizontalOverflow = overflow;
         t.text = text;
-        t.font = font;
+        t.font = font ?? UICommon.GetUIFont();
         t.fontSize = fontSize;
         t.fontStyle = fontStyle;
         t.alignment = alignment;

@@ -98,12 +98,19 @@ public class ConsolePanel : CanvasPanel
         int totalLength = 0;
 
         char[] arr = message.ToCharArray();
+        text.Font?.RequestCharactersInTexture(message, text.FontSize, text.FontStyle);
 
         for (int i = 0; i < arr.Length; i++)
         {
             char c = arr[i];
-            text.Font.GetCharacterInfo(c, out CharacterInfo characterInfo, text.FontSize);
-            totalLength += characterInfo.advance;
+            if (text.Font != null && text.Font.GetCharacterInfo(c, out CharacterInfo characterInfo, text.FontSize))
+            {
+                totalLength += characterInfo.advance;
+            }
+            else
+            {
+                totalLength += text.FontSize;
+            }
 
             if (totalLength >= text.Size.x) return i;
         }

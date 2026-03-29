@@ -51,10 +51,10 @@ public class SaveStatesPanel : CanvasPanel
 
             CanvasText quickslotLabel = quickslot.AppendFlex(new CanvasText("Label"));
             quickslotLabel.Alignment = TextAnchor.MiddleLeft;
-            quickslotLabel.OnUpdate += () => quickslotLabel.Text = $"Quickslot: {SaveStateManager.GetQuickState()}";
+            quickslotLabel.OnUpdate += () => quickslotLabel.Text = Localization.QuickslotLabel(Localization.Text(SaveStateManager.GetQuickState().ToString()));
 
             CanvasButton load = quickslot.AppendFixed(new CanvasButton("Load"), QuickSlotButtonWidth - UICommon.ControlHeight);
-            load.Text.Text = "Load";
+            load.Text.Text = Localization.Text("Load");
             load.OnClicked += () =>
             {
                 CancelSelectState(true);
@@ -66,7 +66,7 @@ public class SaveStatesPanel : CanvasPanel
             quickslot.AppendPadding(UICommon.Margin);
 
             CanvasButton save = quickslot.AppendFixed(new CanvasButton("Save"), QuickSlotButtonWidth - UICommon.ControlHeight);
-            save.Text.Text = "Save";
+            save.Text.Text = Localization.Text("Save");
             save.OnClicked += () =>
             {
                 CancelSelectState(true);
@@ -113,7 +113,7 @@ public class SaveStatesPanel : CanvasPanel
 
             CanvasText pageText = pageControl.AppendFixed(new CanvasText("Current"), UICommon.ScaleWidth(75));
             pageText.Alignment = TextAnchor.MiddleLeft;
-            pageText.OnUpdate += () => pageText.Text = $"Page {currentPage + 1}/{SaveStateManager.NumPages}";
+            pageText.OnUpdate += () => pageText.Text = Localization.PageLabel(currentPage + 1, SaveStateManager.NumPages);
 
             CanvasButton prevPage = pageControl.AppendSquare(new CanvasButton("Prev"));
             prevPage.ImageOnly(UICommon.images["IconMinus"]);
@@ -144,7 +144,7 @@ public class SaveStatesPanel : CanvasPanel
 
             CanvasTextField name = fileSlot.AppendFlex(new CanvasTextField("Name"));
             name.Alignment = TextAnchor.MiddleLeft;
-            name.OnUpdate += () => name.UpdateDefaultText(SaveStateManager.GetFileState(currentPage, index).ToString());
+            name.OnUpdate += () => name.UpdateDefaultText(Localization.Text(SaveStateManager.GetFileState(currentPage, index).ToString()));
             name.OnSubmit += text => SaveStateManager.RenameFileState(currentPage, index, text);
 
             CanvasPanel renameWrapper = fileSlot.AppendSquare(new CanvasPanel("RenameWrapper"));
@@ -163,7 +163,7 @@ public class SaveStatesPanel : CanvasPanel
             fileSlot.AppendPadding(UICommon.Margin);
 
             CanvasButton read = fileSlot.AppendFixed(new CanvasButton("Read"), FileSlotButtonWidth);
-            read.Text.Text = "Read";
+            read.Text.Text = Localization.Text("Read");
             read.OnUpdate += () => read.Border.Color = IsReadOperation() ? UICommon.highlightColor : UICommon.borderColor;
             read.OnClicked += () =>
             {
@@ -184,7 +184,7 @@ public class SaveStatesPanel : CanvasPanel
             fileSlot.AppendPadding(UICommon.Margin);
 
             CanvasButton write = fileSlot.AppendFixed(new CanvasButton("Write"), FileSlotButtonWidth);
-            write.Text.Text = "Write";
+            write.Text.Text = Localization.Text("Write");
             write.OnUpdate += () => write.Border.Color = IsWriteOperation() ? UICommon.highlightColor : UICommon.borderColor;
             write.OnClicked += () =>
             {
@@ -223,10 +223,10 @@ public class SaveStatesPanel : CanvasPanel
     {
         return operation switch
         {
-            SelectOperation.QuickslotToFile => "Writing quickslot to file slot",
-            SelectOperation.FileToQuickslot => "Reading file slot to quickslot",
-            SelectOperation.SaveToFile => "Saving directly to file slot",
-            SelectOperation.LoadFromFile => "Loading directly from file slot",
+            SelectOperation.QuickslotToFile => Localization.Text("Writing quickslot to file slot"),
+            SelectOperation.FileToQuickslot => Localization.Text("Reading file slot to quickslot"),
+            SelectOperation.SaveToFile => Localization.Text("Saving directly to file slot"),
+            SelectOperation.LoadFromFile => Localization.Text("Loading directly from file slot"),
             _ => null
         };
     }

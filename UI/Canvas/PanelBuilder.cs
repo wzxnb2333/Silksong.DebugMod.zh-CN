@@ -50,7 +50,10 @@ public class PanelBuilder : IDisposable
                 length = breadth;
             }
 
-            element?.Size = Horizontal ? new Vector2(length, breadth) : new Vector2(breadth, length);
+            if (element != null)
+            {
+                element.Size = Horizontal ? new Vector2(length, breadth) : new Vector2(breadth, length);
+            }
         }
 
         return element;

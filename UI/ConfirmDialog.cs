@@ -38,7 +38,7 @@ public class ConfirmDialog : CanvasDialog
         row.InnerPadding = UICommon.Margin;
 
         CanvasButton yes = row.AppendFlex(new CanvasButton("Yes"));
-        yes.Text.Text = "Yes";
+        yes.Text.Text = Localization.Text("Yes");
         yes.OnClicked += () =>
         {
             onAccept();
@@ -46,7 +46,7 @@ public class ConfirmDialog : CanvasDialog
         };
 
         CanvasButton no = row.AppendFlex(new CanvasButton("No"));
-        no.Text.Text = "No";
+        no.Text.Text = Localization.Text("No");
         no.OnClicked += () =>
         {
             onReject();
@@ -58,7 +58,7 @@ public class ConfirmDialog : CanvasDialog
     {
         if (TryToggle(anchor))
         {
-            this.prompt.Text = prompt;
+            this.prompt.Text = Localization.Text(prompt);
             this.onAccept = onAccept;
             this.onReject = onReject;
         }

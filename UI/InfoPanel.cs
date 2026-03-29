@@ -33,7 +33,7 @@ public class InfoPanel : CanvasPanel
     private float y;
     private float labelWidth;
     private float infoWidth;
-    private float lineGap;  // Alt implementation
+    private float lineGap;
     private int counter;
     private float injectedHeight;
 
@@ -53,7 +53,6 @@ public class InfoPanel : CanvasPanel
         labelWidth = UICommon.ScaleWidth(120);
         infoWidth = UICommon.ScaleWidth(160);
 
-        // Alt implementation:
         if (DebugMod.settings.AltInfoPanel)
         {
             labelWidth = UICommon.ScaleWidth(100);
@@ -72,9 +71,10 @@ public class InfoPanel : CanvasPanel
         y += sectionBreak;
 
         AppendInfo("Needle Base", () => $"{PlayerData.instance.nailDamage} (n{PlayerData.instance.nailUpgrades})");
-        AppendInfo("Last Damage", () => DebugMod.lastHit != null ?
-            $"{DebugMod.lastDamage} ({DebugMod.lastHit?.DamageDealt} x {DebugMod.lastHit?.Multiplier})" : "None");
-        AppendInfo("Last Type", () => DebugMod.lastHit?.AttackType.ToString() ?? "None");
+        AppendInfo("Last Damage", () => DebugMod.lastHit != null
+            ? $"{DebugMod.lastDamage} ({DebugMod.lastHit?.DamageDealt} x {DebugMod.lastHit?.Multiplier})"
+            : Localization.Text("None"));
+        AppendInfo("Last Type", () => DebugMod.lastHit?.AttackType.ToString() ?? Localization.Text("None"));
         AppendInfo("Last Scaling", GetScaling);
 
         y += sectionBreak;
@@ -109,7 +109,6 @@ public class InfoPanel : CanvasPanel
             leftLabelColumn.Color = UICommon.iconColor;
         }
 
-        // Column 2 Start
         x += labelWidth + infoWidth;
         y = ContentMargin();
 
@@ -117,7 +116,7 @@ public class InfoPanel : CanvasPanel
         AppendInfo("Sprinting", GetSprintFlags);
         AppendInfo("Jumping", GetJumpFlags);
         AppendInfo("Falling", () => HeroController.instance.cState.falling);
-        AppendInfo("Hardland", () => HeroController.instance.cState.willHardLand);  // Could combine into above to make room if needed
+        AppendInfo("Hardland", () => HeroController.instance.cState.willHardLand);
         AppendInfo("Swimming", () => HeroController.instance.cState.swimming);
         AppendInfo("Recoiling", () => HeroController.instance.cState.recoiling);
         AppendInfo("Soaring", () => HeroController.instance.cState.superDashing);
@@ -147,7 +146,6 @@ public class InfoPanel : CanvasPanel
         }
         else
         {
-            // Re-add scene name omitted above
             AppendInfo("Scene Name", DebugMod.GetSceneName);
         }
 
@@ -163,7 +161,6 @@ public class InfoPanel : CanvasPanel
             rightLabelColumn.Color = UICommon.iconColor;
         }
 
-        // Move panel up so injected info doesn't overflow into console
         LocalPosition = new Vector2(LocalPosition.x, LocalPosition.y - injectedHeight);
     }
 
@@ -173,23 +170,21 @@ public class InfoPanel : CanvasPanel
         labelText.LocalPosition = new Vector2(x, y);
         labelText.Size = new Vector2(labelWidth, ListingHeight);
         labelText.Alignment = TextAnchor.MiddleLeft;
-        labelText.Text = label;
+        labelText.Text = Localization.Text(label);
 
-        // Info text is offset slightly downward so the different fonts (approximately) line up
         CanvasText infoText = Add(new CanvasText($"Info{counter}", overflow: HorizontalWrapMode.Overflow));
         infoText.LocalPosition = new Vector2(x + labelWidth, y + ListingHeight / 10f);
         infoText.Size = new Vector2(infoWidth, ListingHeight);
-        infoText.Font = UICommon.trajanBold;
+        infoText.Font = UICommon.GetHeaderFont();
+        infoText.FontStyle = FontStyle.Bold;
         infoText.Alignment = TextAnchor.MiddleLeft;
         infoText.OnUpdate += () => infoText.Text = info();
 
-        // Alt implementation:
         if (DebugMod.settings.AltInfoPanel)
         {
             labelText.Alignment = TextAnchor.MiddleRight;
             infoText.LocalPosition = new Vector2(x + labelWidth + 2 * lineGap, y + ListingHeight / 10f);
         }
-
 
         counter++;
         y += ListingHeight;
@@ -200,12 +195,15 @@ public class InfoPanel : CanvasPanel
 
     private void AppendInfo(IReadOnlyCollection<InjectedInfo> injectedInfo)
     {
-        if (injectedInfo.Count == 0) return;
+        if (injectedInfo.Count == 0)
+        {
+            return;
+        }
 
         float origY = y;
 
-        y += UICommon.ScaleHeight(20);  // sectionBreak
-        foreach (var info in injectedInfo.OrderBy(i => i.Label))
+        y += UICommon.ScaleHeight(20);
+        foreach (InjectedInfo info in injectedInfo.OrderBy(i => i.Label))
         {
             AppendInfo(info.Label, info.Generator);
         }
@@ -232,42 +230,42 @@ public class InfoPanel : CanvasPanel
         return $"{group.CurrentValueCount} / {group.target}";
     }
 
-    private static string GetStringForBool(bool b)
-    {
-        return b ? "✓" : "X";
-    }
+    private static string GetStringForBool(bool b) => b ? "是" : "否";
 
     private static string GetSprintFlags()
     {
         if (HeroController.instance.cState.isSprinting)
         {
-            // isSprinting && dashing shouldn't be possible, but we'll add an indicator for it regardless.
-            return HeroController.instance.cState.dashing ? "✓✓" : "✓–";
+            return HeroController.instance.cState.dashing ? "冲+疾" : "疾";
         }
-        return HeroController.instance.cState.dashing ? "✓" : "X";
+
+        return HeroController.instance.cState.dashing ? "冲" : "无";
     }
 
     private static string GetJumpFlags()
     {
         List<string> jumpStates = [];
-        if (HeroController.instance.cState.jumping) jumpStates.Add("✓");
-        if (HeroController.instance.cState.doubleJumping) jumpStates.Add("◊");
-        if (HeroController.instance.isUmbrellaActive.Value) jumpStates.Add("†");
+        if (HeroController.instance.cState.jumping) jumpStates.Add("跳");
+        if (HeroController.instance.cState.doubleJumping) jumpStates.Add("二");
+        if (HeroController.instance.isUmbrellaActive.Value) jumpStates.Add("伞");
 
-        return jumpStates.Count == 0 ? "X" : string.Join("", jumpStates);
+        return jumpStates.Count == 0 ? "无" : string.Join("", jumpStates);
     }
 
     private static string GetWallState() =>
-          (HeroController.instance.touchingWallL ? "<" : "‒")  // Left
-        + (HeroController.instance.cState.touchingWall ? "T" : "‒") // Touch
-        + (HeroController.instance.wallLocked ? "L" : "‒") // Lock
-        + (HeroController.instance.cState.wallSliding ? "S" : "‒") // Slide
-        + (HeroController.instance.queuedWallJumpInterrupt ? "Q" : "‒") // Queued
-        + (HeroController.instance.touchingWallR ? ">" : "‒"); // Right
+          (HeroController.instance.touchingWallL ? "<" : "-")
+        + (HeroController.instance.cState.touchingWall ? "T" : "-")
+        + (HeroController.instance.wallLocked ? "L" : "-")
+        + (HeroController.instance.cState.wallSliding ? "S" : "-")
+        + (HeroController.instance.queuedWallJumpInterrupt ? "Q" : "-")
+        + (HeroController.instance.touchingWallR ? ">" : "-");
 
     private static string GetScaling()
     {
-        if (DebugMod.lastScaling == null) return "None";
+        if (DebugMod.lastScaling == null)
+        {
+            return Localization.Text("None");
+        }
 
         string[] scaleMultipliers =
         [
@@ -278,26 +276,30 @@ public class InfoPanel : CanvasPanel
             $"{DebugMod.lastScaling.Level5Mult:.###}"
         ];
 
-        // Level from HealthManager.ApplyDamageScaling
         int level = DebugMod.lastScaleLevel;
+        if (level > 4)
+        {
+            level = 4;
+        }
 
-        if (level > 4) level = 4;
-        if (level >= 0) // Game behaviour; sub-zero levels scale to 1f so don't highlight any multiplier
+        if (level >= 0)
+        {
             scaleMultipliers[level] = $"({scaleMultipliers[level]})";
+        }
 
-        return string.Join("∶", scaleMultipliers);
+        return string.Join(" / ", scaleMultipliers);
     }
 
     private static string GetTransitionStates()
     {
         return HeroController.instance.transitionState switch
         {
-            HeroTransitionState.WAITING_TO_TRANSITION => $"Done ({DebugMod.GetLoadTime()}s)",
-            HeroTransitionState.EXITING_SCENE => "Exiting",
-            HeroTransitionState.WAITING_TO_ENTER_LEVEL => "Wait Enter",
-            HeroTransitionState.ENTERING_SCENE => "Entering",
-            HeroTransitionState.DROPPING_DOWN => "Dropping down",
-            _ => "UNKNOWN"
+            HeroTransitionState.WAITING_TO_TRANSITION => $"{Localization.Text("Done")} ({DebugMod.GetLoadTime()}s)",
+            HeroTransitionState.EXITING_SCENE => Localization.Text("Exiting"),
+            HeroTransitionState.WAITING_TO_ENTER_LEVEL => Localization.Text("Wait Enter"),
+            HeroTransitionState.ENTERING_SCENE => Localization.Text("Entering"),
+            HeroTransitionState.DROPPING_DOWN => Localization.Text("Dropping down"),
+            _ => Localization.Text("UNKNOWN")
         };
     }
 
@@ -305,36 +307,34 @@ public class InfoPanel : CanvasPanel
     {
         return DebugMod.RefCamera.mode switch
         {
-            CameraController.CameraMode.FROZEN => "Frz",
-            CameraController.CameraMode.FOLLOWING => "Fol",
-            CameraController.CameraMode.LOCKED => "Lck",
-            CameraController.CameraMode.PANNING => "Pan",
-            CameraController.CameraMode.FADEOUT => "Out",
-            CameraController.CameraMode.FADEIN => "In",
-            CameraController.CameraMode.PREVIOUS => "Prv",
-            _ => "UNKNOWN"
+            CameraController.CameraMode.FROZEN => Localization.Text("Frz"),
+            CameraController.CameraMode.FOLLOWING => Localization.Text("Fol"),
+            CameraController.CameraMode.LOCKED => Localization.Text("Lck"),
+            CameraController.CameraMode.PANNING => Localization.Text("Pan"),
+            CameraController.CameraMode.FADEOUT => Localization.Text("Out"),
+            CameraController.CameraMode.FADEIN => Localization.Text("In"),
+            CameraController.CameraMode.PREVIOUS => Localization.Text("Prv"),
+            _ => Localization.Text("UNKNOWN")
         };
     }
 
     private static string GetInputs()
     {
-        // NB: somewhat random spacing to try and work around lack of monospace font availability
-        string l = DebugMod.IH.inputActions.Left.State ? "<" : "  ";            // left
-        string u = DebugMod.IH.inputActions.Up.State ? "⋀" : "  ";              // up
-        string d = DebugMod.IH.inputActions.Down.State ? "⋁" : "  ";            // down
-        string r = DebugMod.IH.inputActions.Right.State ? ">" : "  ";           // right
-        string j = DebugMod.IH.inputActions.Jump.State ? "j" : " ";             // jump
-        string s = DebugMod.IH.inputActions.Dash.State ? "s" : "  ";            // sprint
-        string a = DebugMod.IH.inputActions.Attack.State ? "a" : "  ";          // attack
-        string h = DebugMod.IH.inputActions.SuperDash.State ? "h" : "   ";      // harpoon
-        string n = DebugMod.IH.inputActions.DreamNail.State ? "n" : "   ";      // needolin
-        string c = DebugMod.IH.inputActions.QuickCast.State ? "c" : "  ";       // cast
-        string b = DebugMod.IH.inputActions.Cast.State ? "b" : "  ";            // bind
-        string t = DebugMod.IH.inputActions.Taunt.State ? "t" : "  ";           // taunt
-        string m = DebugMod.IH.inputActions.QuickMap.State ? "m" : "   ";       // map
-        string i = DebugMod.IH.inputActions.OpenInventory.State ? "i" : "  ";   // inventory
-        string p = DebugMod.IH.inputActions.Pause.State ? "p" : "  ";           // pause
-
+        string l = DebugMod.IH.inputActions.Left.State ? "<" : "  ";
+        string u = DebugMod.IH.inputActions.Up.State ? "^" : "  ";
+        string d = DebugMod.IH.inputActions.Down.State ? "v" : "  ";
+        string r = DebugMod.IH.inputActions.Right.State ? ">" : "  ";
+        string j = DebugMod.IH.inputActions.Jump.State ? "j" : " ";
+        string s = DebugMod.IH.inputActions.Dash.State ? "s" : "  ";
+        string a = DebugMod.IH.inputActions.Attack.State ? "a" : "  ";
+        string h = DebugMod.IH.inputActions.SuperDash.State ? "h" : "   ";
+        string n = DebugMod.IH.inputActions.DreamNail.State ? "n" : "   ";
+        string c = DebugMod.IH.inputActions.QuickCast.State ? "c" : "  ";
+        string b = DebugMod.IH.inputActions.Cast.State ? "b" : "  ";
+        string t = DebugMod.IH.inputActions.Taunt.State ? "t" : "  ";
+        string m = DebugMod.IH.inputActions.QuickMap.State ? "m" : "   ";
+        string i = DebugMod.IH.inputActions.OpenInventory.State ? "i" : "  ";
+        string p = DebugMod.IH.inputActions.Pause.State ? "p" : "  ";
 
         return $"{l}{u}{d}{r} {j}{s}{a}{h} {n}{c}{b}{t} {m}{i}{p}";
     }

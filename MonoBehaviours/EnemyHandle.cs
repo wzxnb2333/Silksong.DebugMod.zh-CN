@@ -64,7 +64,10 @@ public class EnemyHandle : MonoBehaviour
     {
         if (!EnemiesPanel.ActivelyUpdating())
         {
-            hpBar?.ActiveSelf = false;
+            if (hpBar != null)
+            {
+                hpBar.ActiveSelf = false;
+            }
             return;
         }
 
@@ -137,7 +140,10 @@ public class EnemyHandle : MonoBehaviour
             }
         }
 
-        hpBar?.ActiveSelf = EnemiesPanel.hpBars;
+        if (hpBar != null)
+        {
+            hpBar.ActiveSelf = EnemiesPanel.hpBars;
+        }
     }
 
     private string GetStaggerText()

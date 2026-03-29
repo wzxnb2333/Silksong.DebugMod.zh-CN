@@ -28,7 +28,7 @@
     <PackageId>Silksong.$(AssemblyTitle)</PackageId>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/hk-speedrunning/Silksong.DebugMod</RepositoryUrl>
+    <RepositoryUrl>https://github.com/wzxnb2333/Silksong.DebugMod.zh-CN</RepositoryUrl>
     
   </PropertyGroup>
 
@@ -77,7 +77,7 @@
     <Exec Command="dotnet tcli build --config-path &quot;$(ThunderstoreDir)/thunderstore.toml&quot; --package-name &quot;$(AssemblyTitle)&quot; --package-version $(Version)" StandardOutputImportance="High" StandardErrorImportance="High" />
   </Target>
     
-  <Target Name="CreateReleaseZip" AfterTargets="PostBuildEvent">
+  <Target Name="CreateReleaseZip" AfterTargets="PostBuildEvent" Condition="'$(Configuration)' == 'Release'">
       <RemoveDir Directories="$(IntermediateOutputPath)/archive" />
       <Copy SourceFiles="@(Binaries)" DestinationFolder="$(IntermediateOutputPath)/archive/$(TargetName)" />
 

@@ -53,11 +53,11 @@ public class KeybindDialog : CanvasDialog
     {
         if (DebugMod.settings.binds.TryGetValue(action, out KeyCode keycode))
         {
-            return keycode == KeyCode.None ? "Press a key..." : keycode.ToString();
+            return keycode == KeyCode.None ? Localization.Text("Press a key...") : keycode.ToString();
         }
         else
         {
-            return "Unbound";
+            return Localization.Text("Unbound");
         }
     }
 
@@ -66,7 +66,7 @@ public class KeybindDialog : CanvasDialog
         if (TryToggle(anchor))
         {
             bindAction = DebugMod.bindActions[action];
-            nameText.Text = bindAction.Name;
+            nameText.Text = Localization.Action(bindAction.Name);
         }
     }
 }

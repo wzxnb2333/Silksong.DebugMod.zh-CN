@@ -130,11 +130,11 @@ public class EnemiesPanel : CanvasPanel
         {
             if (enemyPool.Count == 0)
             {
-                overflow.Text = "No enemies detected";
+                overflow.Text = Localization.Text("No enemies detected");
             }
             else if (enemyPool.Count > listings.Count)
             {
-                overflow.Text = $"... and {enemyPool.Count - listings.Count} more";
+                overflow.Text = Localization.MoreEnemies(enemyPool.Count - listings.Count);
             }
             else
             {
@@ -143,7 +143,7 @@ public class EnemiesPanel : CanvasPanel
         };
 
         CanvasButton hpBarsButton = footerBuilder.AppendFixed(new CanvasButton("HPBars"), UICommon.ScaleWidth(100));
-        hpBarsButton.Text.Text = "HP Bars";
+        hpBarsButton.Text.Text = Localization.Text("HP Bars");
         hpBarsButton.OnUpdate += () => hpBarsButton.Toggled = hpBars;
         hpBarsButton.OnClicked += BindableFunctions.ToggleEnemyHPBars;
 

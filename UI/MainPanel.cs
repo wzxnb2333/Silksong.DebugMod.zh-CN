@@ -266,7 +266,7 @@ public class MainPanel : CanvasPanel
                 builder.Horizontal = true;
 
                 CanvasText keybindName = builder.AppendFlex(new CanvasText("KeybindName"));
-                keybindName.Text = action.Name;
+                keybindName.Text = Localization.Action(action.Name);
                 keybindName.Alignment = TextAnchor.MiddleLeft;
 
                 CanvasText keycode = builder.AppendFlex(new CanvasText("Keycode"));
@@ -357,9 +357,10 @@ public class MainPanel : CanvasPanel
         currentTab.AppendPadding(SectionEndPadding);
 
         CanvasText text = currentTab.AppendFixed(new CanvasText(name), SectionHeaderHeight);
-        text.Text = name;
-        text.Font = UICommon.trajanBold;
+        text.Text = Localization.Text(name);
+        text.Font = UICommon.GetHeaderFont();
         text.FontSize = SectionHeaderFontSize;
+        text.FontStyle = FontStyle.Bold;
         text.Alignment = TextAnchor.MiddleCenter;
 
         return text;
@@ -377,7 +378,7 @@ public class MainPanel : CanvasPanel
         control.Horizontal = true;
 
         CanvasButton button = control.AppendFlex(new CanvasButton("Button"));
-        button.Text.Text = name;
+        button.Text.Text = Localization.Text(name);
 
         button.OnClicked += () =>
         {
@@ -441,7 +442,7 @@ public class MainPanel : CanvasPanel
     {
         return AppendButtonControl(name, effect, button =>
         {
-            button.Text.Text = $"{name}: {getter()}";
+            button.Text.Text = $"{Localization.Text(name)}: {getter()}";
         });
     }
 
@@ -459,7 +460,7 @@ public class MainPanel : CanvasPanel
             button.LocalPosition = new Vector2(tabX, 0);
             button.Size = new Vector2(tabButtonWidth, TabButtonHeight);
             button.SetImage(UICommon.panelBG);
-            button.Text.Text = tab.Name;
+            button.Text.Text = Localization.Text(tab.Name);
             button.OnClicked += () => DebugMod.settings.MainPanelCurrentTab = tab.Name;
             button.OnUpdate += () => button.Toggled = DebugMod.settings.MainPanelCurrentTab == tab.Name;
 
